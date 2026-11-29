@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResQ | My Requests</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #07182c, #123e60, #075b70);
+            padding: 50px 20px;
+            color: #18334e;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1150px;
+            margin: 40px auto;
+        }
+
+        .header {
+            color: white;
+            margin-bottom: 28px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #c5dce9;
+            font-size: 15px;
+        }
+
+        .request-card {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 32px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            width: 100%;
+        }
+
+        .request-card h2 {
+            color: #123957;
+            margin-bottom: 8px;
+        }
+
+        .description {
+            color: #718196;
+            margin-bottom: 25px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #e8f4f8;
+            color: #087d9b;
+            padding: 17px 13px;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        td {
+            padding: 17px 13px;
+            color: #263f57;
+            border-bottom: 1px solid #e5edf2;
+            font-size: 14px;
+        }
+
+        tbody tr:hover {
+            background: #f1f8fb;
+        }
+
+        .status {
+            display: inline-block;
+            background: #fff1cf;
+            color: #956000;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #718196;
+        }
+
+        .message {
+            background: #e5f7ed;
+            color: #176b42;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .navigation a {
+            text-decoration: none;
+            color: #087d9b;
+            font-weight: 700;
+        }
+
+        .navigation a:hover {
+            color: #1264a5;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 20px 12px;
+            }
+
+            .container {
+                margin: 15px auto;
+            }
+
+            .request-card {
+                padding: 20px 14px;
+            }
+
+            .header h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>✚ ResQ | My Requests</h1>
+        <p>Track your emergency ambulance requests.</p>
+    </div>
+
+    <div class="request-card">
+
+        <h2>My Emergency Requests</h2>
+        <p class="description">
+            View your submitted requests and their current status.
+        </p>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Request ID</th>
+                        <th>Location</th>
+                        <th>Emergency</th>
+                        <th>Severity</th>
+                        <th>Ambulance</th>
+                        <th>Hospital</th>
+                        <th>Status</th>
+                        <th>Distance</th>
+                        <th>Estimated Cost</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in requests_list %}
+                    <tr>
+                        <td>#{{ item.request_id }}</td>
+                        <td>{{ item.pickup_location }}</td>
+                        <td>{{ item.emergency_type }}</td>
+                        <td>{{ item.severity }}</td>
+                        <td>{{ item.vehicle_number or 'Not Assigned' }}</td>
+                        <td>{{ item.hospital_name or 'Not Assigned' }}</td>
+                        <td>
+                            <span class="status">
+                                {{ item.request_status }}
+                                </span>
+                            </td>
+
+                            {% if item.request_status == 'Pending' %}
+                                <td colspan="2">Awaiting hospital assignment</td>
+                            {% else %}
+                                <td>{{ item.trip_distance_km }} km</td>
+                                <td>₹{{ "%.2f"|format(item.estimated_cost or 0) }}</td>
+                            {% endif %}
+
+                            </tr>
+                            {% else %}
+                    <tr>
+                        <td colspan="9" class="empty">
+                            No emergency requests submitted yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="navigation">
+            <a href="{{ url_for('user_dashboard') }}">← Back to Dashboard</a>
+            <a href="{{ url_for('logout') }}">Logout →</a>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

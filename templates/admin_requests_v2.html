@@ -1,0 +1,384 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResQ | Emergency Requests</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 35px;
+            font-family: Arial, sans-serif;
+            background: #eaf2f8;
+            color: #183b63;
+        }
+
+        .container {
+            max-width: 1500px;
+            margin: auto;
+        }
+
+        .header {
+            background: #183b63;
+            color: white;
+            padding: 28px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin: 0 0 8px;
+        }
+
+        .header p {
+            color: #dce8f5;
+            margin: 0;
+        }
+
+        .count {
+            display: inline-block;
+            background: white;
+            color: #183b63;
+            padding: 10px 16px;
+            border-radius: 8px;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        .table-panel {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(24,59,99,0.07);
+            overflow-x: auto;
+        }
+
+        .table-panel h2 {
+            margin-top: 0;
+            margin-bottom: 22px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1450px;
+        }
+
+        th {
+            background: #183b63;
+            color: white;
+            padding: 16px;
+            text-align: left;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e5edf5;
+            color: #52677f;
+            font-size: 13px;
+        }
+
+        tbody tr:hover {
+            background: #f2f7fb;
+        }
+
+        .request-id {
+            font-weight: bold;
+            color: #183b63;
+        }
+
+        .severity, .status {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .severity-high {
+            background: #fde8e8;
+            color: #b42318;
+        }
+
+        .severity-medium {
+            background: #fff1db;
+            color: #a15c00;
+        }
+
+        .severity-low {
+            background: #e6f5eb;
+            color: #237345;
+        }
+
+        .status-pending {
+            background: #fff1db;
+            color: #a15c00;
+        }
+
+        .status-assigned {
+            background: #e6f5eb;
+            color: #237345;
+        }
+
+        .status-other {
+            background: #eaf2f8;
+            color: #183b63;
+        }
+
+        .assignment-form {
+            min-width: 190px;
+        }
+
+        .assignment-form select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 9px;
+            border: 1px solid #cbd8e6;
+            border-radius: 6px;
+            color: #183b63;
+            background: white;
+            outline: none;
+        }
+
+        .assignment-form select:focus {
+            border-color: #3764b2;
+        }
+
+        .assign-btn {
+            width: 100%;
+            padding: 11px;
+            background: #183b63;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .assign-btn:hover {
+            background: #285987;
+        }
+
+        .assigned-info {
+            color: #237345;
+            font-weight: bold;
+            line-height: 1.8;
+        }
+
+        .message {
+            padding: 14px;
+            margin-bottom: 18px;
+            border-radius: 8px;
+            background: #e6f5eb;
+            color: #237345;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #718096;
+        }
+
+        .back-btn {
+            display: inline-block;
+            background: #183b63;
+            color: white;
+            text-decoration: none;
+            padding: 13px 20px;
+            border-radius: 8px;
+            margin-top: 25px;
+        }
+
+        .back-btn:hover {
+            background: #285987;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>🚨 Emergency Requests</h1>
+        <p>ResQ Emergency Management System</p>
+
+        <div class="count">
+            {{ request_list|length }} Total Requests
+        </div>
+    </div>
+
+    <div class="table-panel">
+
+        <h2>Emergency Request Records</h2>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Request ID</th>
+                    <th>Patient Name</th>
+                    <th>Pickup Location</th>
+                    <th>Emergency Type</th>
+                    <th>Severity</th>
+                    <th>Ambulance</th>
+                    <th>Hospital</th>
+                    <th>Status</th>
+                    <th>Date & Time</th>
+                    <th>Assign Resources</th>
+                    <th>TEST - NEW TABLE</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for request in request_list %}
+
+                <tr>
+                    <td class="request-id">
+                        #{{ request.request_id }}
+                    </td>
+
+                    <td>{{ request.patient_name }}</td>
+
+                    <td>{{ request.pickup_location }}</td>
+
+                    <td>{{ request.emergency_type }}</td>
+
+                    <td>
+                        <span class="severity
+                            {% if request.severity == 'High' %}
+                                severity-high
+                            {% elif request.severity == 'Medium' %}
+                                severity-medium
+                            {% else %}
+                                severity-low
+                            {% endif %}">
+                            {{ request.severity }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {{ request.vehicle_number or 'Not Assigned' }}
+                    </td>
+
+                    <td>
+                        {{ request.hospital_name or 'Not Assigned' }}
+                    </td>
+
+                    <td>
+                        <span class="status
+                            {% if request.request_status == 'Pending' %}
+                                status-pending
+                            {% elif request.request_status == 'Assigned' %}
+                                status-assigned
+                            {% else %}
+                                status-other
+                            {% endif %}">
+                            {{ request.request_status }}
+                        </span>
+                    </td>
+
+                    <td>{{ request.request_time }}</td>
+
+                    <td>
+
+                        {% if request.request_status == 'Pending' %}
+
+                        <form class="assignment-form"
+                              action="{{ url_for('assign_emergency') }}"
+                              method="POST">
+
+                            <input type="hidden"
+                                   name="request_id"
+                                   value="{{ request.request_id }}">
+
+                            <select name="ambulance_id" required>
+                                <option value="">Select Ambulance</option>
+
+                                {% for ambulance in ambulance_list %}
+                                <option value="{{ ambulance.ambulance_id }}">
+                                    {{ ambulance.vehicle_number }}
+                                    - {{ ambulance.driver_name }}
+                                </option>
+                                {% endfor %}
+
+                            </select>
+
+                            <select name="hospital_id" required>
+                                <option value="">Select Hospital</option>
+
+                                {% for hospital in hospital_list %}
+                                <option value="{{ hospital.hospital_id }}">
+                                    {{ hospital.hospital_name }}
+                                    ({{ hospital.available_beds }} beds)
+                                </option>
+                                {% endfor %}
+
+                            </select>
+
+                            <button type="submit" class="assign-btn">
+                                Assign & Dispatch
+                            </button>
+
+                        </form>
+
+                        {% else %}
+
+                        <div class="assigned-info">
+                            ✓ Resources Assigned
+                        </div>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="11" class="empty">
+                        No emergency requests found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+    <a href="{{ url_for('home') }}" class="back-btn">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+
+</body>
+</html>

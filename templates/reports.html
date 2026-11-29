@@ -1,0 +1,215 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResQ - Reports Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #eaf2f8;
+            color: #183b63;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            background: #183b63;
+            color: white;
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin: 0 0 8px;
+        }
+
+        .header p {
+            margin: 0;
+            color: #dce8f5;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 13px;
+            box-shadow: 0 3px 12px #183b6315;
+        }
+
+        .card h3 {
+            margin-top: 0;
+            color: #58718c;
+            font-size: 15px;
+        }
+
+        .number {
+            font-size: 30px;
+            font-weight: bold;
+            color: #183b63;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 13px;
+            margin-top: 22px;
+            box-shadow: 0 3px 12px #183b6315;
+        }
+
+        .severity-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px;
+            margin: 10px 0;
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 13px 20px;
+            background: #183b63;
+            color: white;
+            text-decoration: none;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            background: #285987;
+        }
+
+        @media(max-width: 750px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 500px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            body {
+                padding: 15px;
+            }
+        }
+
+        @media print {
+            .buttons {
+                display: none;
+            }
+
+            body {
+                background: white;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>📊 Reports Dashboard</h1>
+        <p>ResQ - Emergency Management System</p>
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="card">
+            <h3>Total Emergency Requests</h3>
+            <div class="number">{{ request_stats.total_requests }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Pending Requests</h3>
+            <div class="number">{{ request_stats.pending_requests }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Assigned Requests</h3>
+            <div class="number">{{ request_stats.assigned_requests }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Total Ambulances</h3>
+            <div class="number">{{ ambulance_stats.total_ambulances }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Available Ambulances</h3>
+            <div class="number">{{ ambulance_stats.available_ambulances }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Total Hospitals</h3>
+            <div class="number">{{ hospital_stats.total_hospitals }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Available Hospital Beds</h3>
+            <div class="number">{{ hospital_stats.available_beds }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Total Estimated Cost</h3>
+            <div class="number">₹{{ "%.2f"|format(request_stats.total_cost or 0) }}</div>
+        </div>
+
+    </div>
+
+    <div class="section">
+        <h2>Emergency Severity Report</h2>
+
+        {% for item in severity_stats %}
+        <div class="severity-row">
+            <strong>{{ item.severity or "Not specified" }}</strong>
+            <strong>{{ item.total }} Requests</strong>
+        </div>
+        {% else %}
+        <p>No emergency records available yet.</p>
+        {% endfor %}
+    </div>
+
+    <div class="buttons">
+        <button class="btn" onclick="window.print()">
+            📄 Download / Save PDF
+        </button>
+
+        <a href="{{ url_for('home') }}" class="btn">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+</div>
+
+</body>
+</html>

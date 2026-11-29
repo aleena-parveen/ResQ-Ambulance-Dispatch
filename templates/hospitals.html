@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResQ | Hospitals</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #07182c;
+            margin: 0;
+            padding: 35px;
+            color: #18334e;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        .header {
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .back {
+            color: white;
+            text-decoration: none;
+            border: 1px solid #50e1e8;
+            padding: 10px 16px;
+            border-radius: 8px;
+        }
+
+        /* HOSPITAL GRID */
+        .hospital-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px;
+            width: 100%;
+        }
+
+        /* SQUARE HOSPITAL BOXES */
+        .hospital-card {
+            background: white;
+            min-height: 230px;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.2);
+
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .hospital-card h2 {
+            color: #087d9b;
+            font-size: 21px;
+            margin: 0 0 20px;
+        }
+
+        .hospital-card p {
+            font-size: 14px;
+            margin: 8px 0;
+            line-height: 1.5;
+        }
+
+        .beds {
+            color: #087d9b;
+            font-weight: bold;
+            margin-top: 15px !important;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        @media(max-width: 750px) {
+            .hospital-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media(max-width: 500px) {
+            .hospital-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>🏥 Hospital Information</h1>
+
+        <a href="{{ url_for('user_dashboard') }}" class="back">
+            ← Dashboard
+        </a>
+    </div>
+
+    {% if hospitals_list %}
+
+    <div class="hospital-grid">
+
+        {% for hospital in hospitals_list %}
+
+        <div class="hospital-card">
+
+            <h2>{{ hospital.hospital_name }}</h2>
+
+            <p>
+                <strong>Address:</strong>
+                {{ hospital.address }}
+            </p>
+
+            <p>
+                <strong>Contact:</strong>
+                {{ hospital.contact }}
+            </p>
+
+            <p class="beds">
+                Available Beds: {{ hospital.available_beds }}
+            </p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="empty">
+        No hospitals have been added yet.
+    </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

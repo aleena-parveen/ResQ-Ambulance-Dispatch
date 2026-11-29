@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResQ | Hospital Management</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 35px;
+            font-family: Arial, sans-serif;
+            background: #eaf2f8;
+            color: #183b63;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: auto;
+        }
+
+        .header {
+            background: #183b63;
+            color: white;
+            padding: 28px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin: 0 0 8px;
+        }
+
+        .header p {
+            color: #dce8f5;
+            margin: 0;
+        }
+
+        .count {
+            display: inline-block;
+            background: white;
+            color: #183b63;
+            padding: 10px 16px;
+            border-radius: 8px;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        .table-panel {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(24,59,99,0.07);
+            overflow-x: auto;
+        }
+
+        .table-panel h2 {
+            margin-top: 0;
+            margin-bottom: 22px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th {
+            background: #183b63;
+            color: white;
+            padding: 16px;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #e5edf5;
+            color: #52677f;
+            font-size: 14px;
+        }
+
+        tbody tr:hover {
+            background: #f2f7fb;
+        }
+
+        .hospital-name {
+            font-weight: bold;
+            color: #183b63;
+        }
+
+        .beds {
+            display: inline-block;
+            background: #e6f5eb;
+            color: #237345;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #718096;
+        }
+
+        .back-btn {
+            display: inline-block;
+            background: #183b63;
+            color: white;
+            text-decoration: none;
+            padding: 13px 20px;
+            border-radius: 8px;
+            margin-top: 25px;
+        }
+
+        .back-btn:hover {
+            background: #285987;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>🏥 Registered Hospitals</h1>
+        <p>ResQ Emergency Management System</p>
+
+        <div class="count">
+            {{ hospital_list|length }} Registered Hospitals
+        </div>
+    </div>
+
+    <div class="table-panel">
+
+        <h2>Hospital Information</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Sl. No.</th>
+                    <th>Hospital Name</th>
+                    <th>Address</th>
+                    <th>Contact</th>
+                    <th>Available Beds</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for hospital in hospital_list %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+
+                    <td class="hospital-name">
+                        {{ hospital.hospital_name }}
+                    </td>
+
+                    <td>{{ hospital.address }}</td>
+
+                    <td>{{ hospital.contact }}</td>
+
+                    <td>
+                        <span class="beds">
+                            {{ hospital.available_beds }}
+                        </span>
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="5" class="empty">
+                        No hospitals registered yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+    <a href="{{ url_for('home') }}" class="back-btn">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

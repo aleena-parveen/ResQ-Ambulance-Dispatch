@@ -1,0 +1,281 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResQ | Ambulance Management</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 35px;
+            font-family: Arial, sans-serif;
+            background: #eaf2f8;
+            color: #183b63;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: auto;
+        }
+
+        .header {
+            background: #183b63;
+            color: white;
+            padding: 28px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin: 0 0 8px;
+        }
+
+        .header p {
+            color: #dce8f5;
+            margin: 0;
+        }
+
+        .count {
+            display: inline-block;
+            background: white;
+            color: #183b63;
+            padding: 10px 16px;
+            border-radius: 8px;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        .table-panel {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(24,59,99,0.07);
+            overflow-x: auto;
+        }
+
+        .table-panel h2 {
+            margin-top: 0;
+            margin-bottom: 22px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th {
+            background: #183b63;
+            color: white;
+            padding: 16px;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #e5edf5;
+            color: #52677f;
+            font-size: 14px;
+        }
+
+        tbody tr:hover {
+            background: #f2f7fb;
+        }
+
+        .vehicle {
+            font-weight: bold;
+            color: #183b63;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 13px;
+            border-radius: 20px;
+            background: #e6f5eb;
+            color: #237345;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-other {
+            background: #fff1e8;
+            color: #b45309;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #718096;
+        }
+
+        .back-btn {
+            display: inline-block;
+            background: #183b63;
+            color: white;
+            text-decoration: none;
+            padding: 13px 20px;
+            border-radius: 8px;
+            margin-top: 25px;
+        }
+
+        .back-btn:hover {
+            background: #285987;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+        }
+        .add-panel {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 14px rgba(24,59,99,0.07);
+        }
+
+        .add-form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .add-form input {
+            padding: 12px;
+            border: 1px solid #cbd8e6;
+            border-radius: 6px;
+            width: 100%;
+        }
+
+        .add-btn {
+            background: #183b63;
+            color: white;
+            border: none;
+            padding: 13px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .add-btn:hover {
+            background: #285987;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>🚑 Ambulance Management</h1>
+        <p>ResQ Emergency Management System</p>
+
+        <div class="count">
+            {{ ambulance_list|length }} Registered Ambulances
+        </div>
+    </div>
+    <div class="add-panel">
+
+    <h2>➕ Add New Ambulance</h2>
+
+    <form class="add-form"
+          action="{{ url_for('add_ambulance') }}"
+          method="POST">
+
+        <input type="text"
+               name="vehicle_number"
+               placeholder="Vehicle Number (e.g. KA03AB1234)"
+               required>
+
+        <input type="text"
+               name="driver_name"
+               placeholder="Driver Name"
+               required>
+
+        <input type="text"
+               name="contact"
+               placeholder="Contact Number"
+               required>
+
+        <input type="text"
+               name="current_location"
+               placeholder="Current Location"
+               required>
+
+        <button type="submit" class="add-btn">
+            Add Ambulance
+        </button>
+
+    </form>
+
+</div>
+    <div class="table-panel">
+
+        <h2>Registered Ambulance Details</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Sl. No.</th>
+                    <th>Vehicle Number</th>
+                    <th>Driver Name</th>
+                    <th>Contact</th>
+                    <th>Current Location</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for ambulance in ambulance_list %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+
+                    <td class="vehicle">
+                        {{ ambulance.vehicle_number }}
+                    </td>
+
+                    <td>{{ ambulance.driver_name }}</td>
+
+                    <td>{{ ambulance.contact }}</td>
+
+                    <td>{{ ambulance.current_location }}</td>
+
+                    <td>
+                        <span class="status
+                            {% if ambulance.status != 'Available' %}
+                            status-other
+                            {% endif %}">
+                            {{ ambulance.status }}
+                        </span>
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="6" class="empty">
+                        No ambulances registered yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+    <a href="{{ url_for('home') }}" class="back-btn">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,292 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResQ | Ambulance Dispatch System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>✚ ResQ</h2>
+    <p class="tagline">EMERGENCY RESPONSE</p>
+
+    <a href="#dashboard" class="active">▦ Dashboard</a>
+    <a href="{{ url_for('admin_requests') }}">🚨 Emergency Requests</a>
+    <a href="{{ url_for('admin_ambulances') }}">🚑 Ambulance Management</a>
+    <a href="{{ url_for('admin_hospitals') }}">🏥 Registered Hospitals</a>
+    <a href="{{ url_for('emergency_history') }}">◷ Emergency History</a>
+    <a href="#cost">₹ Cost Predictor</a>
+    <a href="{{ url_for('reports') }}">📊 Reports</a>
+    <a href="{{ url_for('admin_logout') }}">🚪 Admin Logout</a>
+
+    <div class="sidebar-bottom">
+        <span class="online-dot"></span> System Online
+    </div>
+</div>
+
+<main class="main-content">
+
+    <header>
+        <div>
+            <p class="eyebrow">EMERGENCY MANAGEMENT PORTAL</p>
+            <h1>Dashboard Overview</h1>
+            <p class="subheading">Monitor emergency response operations.</p>
+        </div>
+        <div class="profile">
+            <div class="avatar">A</div>
+            <div>
+                <strong>Administrator</strong>
+                <small>Control Centre</small>
+            </div>
+        </div>
+    </header>
+
+    <section id="dashboard">
+
+        <div class="welcome">
+            <div>
+                <span>WELCOME TO RESQ</span>
+                <h2>Every second matters.</h2>
+                <p>Coordinating emergency response with smarter dispatch.</p>
+            </div>
+            <div class="welcome-icon">🚑</div>
+        </div>
+
+        <div class="stats">
+
+            <div class="stat-card">
+                <span>Total Requests</span>
+                <h2>{{ request_stats.total_requests or 0 }}</h2>
+                <small>Emergency records</small>
+            </div>
+
+            <div class="stat-card">
+                <span>Available Ambulances</span>
+                <h2>{{ ambulance_stats.available_ambulances or 0 }}</h2>
+                <small class="green">Ready for dispatch</small>
+            </div>
+
+            <div class="stat-card">
+                <span>Assigned Requests</span>
+                <h2>{{ request_stats.assigned_requests or 0 }}</h2>
+                <small>Ambulances assigned</small>
+            </div>
+
+            <div class="stat-card">
+                <span>Pending Requests</span>
+                <h2>{{ request_stats.pending_requests or 0 }}</h2>
+                <small class="orange">Awaiting assignment</small>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="content-grid">
+
+        <div class="panel" id="requests">
+
+            <div class="panel-heading">
+                <div>
+                    <h3>Recent Emergency Requests</h3>
+                    <p>Latest emergency activity from database</p>
+                </div>
+                <span class="tag">Live database</span>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Request ID</th>
+                            <th>Patient</th>
+                            <th>Location</th>
+                            <th>Emergency</th>
+                            <th>Severity</th>
+                            <th>Status</th>
+                            <th>Distance</th>
+                            <th>Cost</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for request in recent_requests %}
+                        <tr>
+                            <td>#{{ request.request_id }}</td>
+                            <td>{{ request.patient_name }}</td>
+                            <td>{{ request.pickup_location }}</td>
+                            <td>{{ request.emergency_type }}</td>
+
+                            <td>
+                                {{ request.severity }}
+                            </td>
+
+                            <td>
+                                {{ request.request_status }}
+                            </td>
+
+                            <td>{{ request.trip_distance_km or 0 }} km</td>
+
+                            <td>₹{{ "%.2f"|format(request.estimated_cost or 0) }}</td>
+                        </tr>
+
+                        {% else %}
+                        <tr>
+                            <td colspan="8">No emergency requests found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel" id="ambulances">
+            <h3>Ambulance Availability</h3>
+            <p>Fleet overview from database</p>
+
+            {% for ambulance in ambulance_list %}
+            <div class="fleet-item">
+                <span>🚑 {{ ambulance.vehicle_number }}</span>
+
+                <span class="{% if ambulance.status == 'Available' %}available{% else %}busy{% endif %}">
+                    {{ ambulance.status }}
+                </span>
+            </div>
+            {% else %}
+            <p>No ambulances registered.</p>
+            {% endfor %}
+        </div>
+
+    </section>
+
+    
+    <section class="panel" id="hospitals">
+
+        <div class="hospital-heading">
+            <div>
+                <h2>🏥 Registered Hospitals</h2>
+                <p>Hospital directory and real-time bed availability</p>
+            </div>
+
+            <span class="hospital-count">
+                {{ hospital_list|length }} Hospitals
+            </span>
+        </div>
+
+        <div class="hospital-grid">
+
+            {% for hospital in hospital_list %}
+
+            <div class="hospital-card">
+
+                <div class="hospital-icon">🏥</div>
+
+                <div class="hospital-info">
+                    <h3>{{ hospital.hospital_name }}</h3>
+
+                    <p>
+                        <strong>📍 Address</strong><br>
+                        {{ hospital.address }}
+                    </p>
+
+                    <p>
+                        <strong>☎ Contact</strong><br>
+                        {{ hospital.contact }}
+                    </p>
+                </div>
+
+                <div class="hospital-beds">
+                    <span>Available Beds</span>
+                    <strong>{{ hospital.available_beds }}</strong>
+                </div>
+
+            </div>
+
+            {% else %}
+
+            <div class="empty-hospitals">
+                <h3>No Hospitals Registered</h3>
+                <p>Registered hospital details will appear here.</p>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    <section class="panel cost-panel" id="cost">
+
+        <div class="panel-heading">
+            <div>
+                <span class="eyebrow">SMART COST ESTIMATION</span>
+                <h3>Ambulance Cost Predictor</h3>
+                <p>Estimate ambulance travel cost based on distance.</p>
+            </div>
+            <div class="cost-icon">₹</div>
+        </div>
+
+        <div class="calculator">
+            <div>
+                <label for="distance">Trip Distance (km)</label>
+                <input type="number" id="distance" min="0.1"
+                       step="0.1" placeholder="Enter distance">
+            </div>
+
+            <div>
+                <label>Rate per kilometre</label>
+                <input type="text" value="₹15 / km" readonly>
+            </div>
+
+            <button onclick="calculateCost()">Calculate Cost →</button>
+        </div>
+
+        <div class="result">
+            <span>Estimated Ambulance Cost</span>
+            <h2 id="costResult">₹0.00</h2>
+            <small id="costMessage">Enter a trip distance to calculate.</small>
+        </div>
+
+    </section>
+
+    
+    <section id="reports">
+        <div class="panel">
+            <h3>Reports</h3>
+            <p>Your emergency records are displayed above.</p>
+        </div>
+    </section>
+
+    <footer>
+        ResQ Ambulance Dispatch System · Emergency Management Portal
+    </footer>
+
+</main>
+
+<script>
+function calculateCost() {
+    const distance = parseFloat(
+        document.getElementById("distance").value
+    );
+
+    if (!Number.isFinite(distance) || distance <= 0) {
+        alert("Please enter a valid distance greater than zero.");
+        return;
+    }
+
+    const cost = distance * 15;
+
+    document.getElementById("costResult").textContent =
+        "₹" + cost.toFixed(2);
+
+    document.getElementById("costMessage").textContent =
+        distance + " km × ₹15 per km";
+}
+</script>
+
+</body>
+</html>

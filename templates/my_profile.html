@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResQ | My Profile</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #07182c;
+            margin: 0;
+            padding: 35px;
+            color: #18334e;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: auto;
+        }
+
+        .header {
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .back {
+            color: white;
+            text-decoration: none;
+            border: 1px solid #50e1e8;
+            padding: 10px 16px;
+            border-radius: 8px;
+        }
+
+        .profile-card {
+            background: white;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .profile-card h2 {
+            color: #087d9b;
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+
+        .detail {
+            padding: 15px;
+            margin-bottom: 12px;
+            background: #edf5f9;
+            border-radius: 9px;
+        }
+
+        .detail strong {
+            color: #526477;
+            display: block;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .detail span {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        @media(max-width: 500px) {
+            body {
+                padding: 18px;
+            }
+
+            .profile-card {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>📋 My Profile</h1>
+
+        <a href="{{ url_for('user_dashboard') }}" class="back">
+            ← Dashboard
+        </a>
+    </div>
+
+    {% if profile %}
+
+    <div class="profile-card">
+
+        <h2>Patient Information</h2>
+
+        <div class="detail">
+            <strong>Patient ID</strong>
+            <span>{{ profile.patient_id }}</span>
+        </div>
+
+        <div class="detail">
+            <strong>Full Name</strong>
+            <span>{{ profile.patient_name }}</span>
+        </div>
+
+        <div class="detail">
+            <strong>Age</strong>
+            <span>{{ profile.age }}</span>
+        </div>
+
+        <div class="detail">
+            <strong>Contact Number</strong>
+            <span>{{ profile.contact }}</span>
+        </div>
+
+        <div class="detail">
+            <strong>Email Address</strong>
+            <span>{{ profile.email }}</span>
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <div class="profile-card">
+        Profile information not found.
+    </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

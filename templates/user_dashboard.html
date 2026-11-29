@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResQ | Patient Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/auth.css') }}">
+
+    <style>
+        .user-dashboard {
+            width: 100%;
+            max-width: 1100px;
+            margin: auto;
+            color: white;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+            gap: 15px;
+        }
+
+        .topbar h2 {
+            font-size: 28px;
+        }
+
+        .logout {
+            color: white;
+            text-decoration: none;
+            border: 1px solid #50e1e8;
+            padding: 10px 18px;
+            border-radius: 8px;
+        }
+
+        .hero {
+            background: linear-gradient(120deg, #087d9b, #164b75);
+            padding: 40px;
+            border-radius: 18px;
+            margin-bottom: 25px;
+        }
+
+        .hero h1 {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .hero p {
+            color: #d5eaf4;
+        }
+
+        .dashboard-card {
+            background: white;
+            color: #18334e;
+            padding: 28px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+        }
+
+        .request-button {
+            display: inline-block;
+            margin-top: 20px;
+            background: #087d9b;
+            color: white;
+            padding: 14px 22px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .feature {
+            background: white;
+            color: #18334e;
+            padding: 25px;
+            border-radius: 15px;
+            text-decoration: none;
+        }
+
+        .feature h3 {
+            margin-bottom: 10px;
+        }
+
+        .feature p {
+            color: #718196;
+            line-height: 1.6;
+        }
+
+        @media(max-width: 600px) {
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body class="auth-page">
+
+<div class="user-dashboard">
+
+    <div class="topbar">
+        <h2>✚ ResQ</h2>
+        <a href="{{ url_for('logout') }}" class="logout">Logout</a>
+    </div>
+
+    <div class="hero">
+        <h1>Welcome, {{ patient_name }}!</h1>
+        <p>Your emergency assistance dashboard.</p>
+    </div>
+
+    <div class="dashboard-card">
+        <h2>Need an Ambulance?</h2>
+        <p>Submit an emergency request and view your ambulance assignment status.</p>
+
+        <a href="{{ url_for('request_ambulance') }}" class="request-button">
+            Request an Ambulance →
+        </a>
+    </div>
+
+    <div class="feature-grid">
+
+        <!-- MY REQUESTS -->
+        <a href="{{ url_for('my_requests') }}" class="feature">
+
+            <h3>🚑 My Requests</h3>
+            <p>View your submitted emergency requests and their current status.</p>
+
+        </a>
+
+        <!-- COST ESTIMATOR -->
+        <div class="feature">
+
+            <h3>₹ Cost Estimator</h3>
+            <p>Your latest ambulance request details.</p>
+
+            {% if latest_request %}
+
+                <p>
+                    Distance:
+                    <strong>{{ latest_request.trip_distance_km }} km</strong>
+                </p>
+
+                <h3 style="color:#087d9b; margin-top:15px;">
+                    Estimated Cost: ₹{{ latest_request.estimated_cost }}
+                </h3>
+
+                <p>
+                    Status: {{ latest_request.request_status }}
+                </p>
+
+            {% else %}
+
+                <p>You haven't submitted an ambulance request yet.</p>
+
+            {% endif %}
+
+        </div>
+
+        <!-- HOSPITAL INFORMATION -->
+        <a href="{{ url_for('hospital_information') }}" class="feature">
+
+            <h3>🏥 Hospital Information</h3>
+            <p>View hospital information and available beds.</p>
+
+        </a>
+
+        <!-- MY PROFILE -->
+        <a href="{{ url_for('my_profile') }}" class="feature">
+
+            <h3>📋 My Profile</h3>
+            <p>View your registered patient account information.</p>
+
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

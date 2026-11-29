@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResQ | Emergency History</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #07182c;
+            margin: 0;
+            padding: 30px;
+            color: #18334e;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .back {
+            color: white;
+            text-decoration: none;
+            border: 1px solid #50e1e8;
+            padding: 10px 16px;
+            border-radius: 8px;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5edf3;
+            font-size: 13px;
+        }
+
+        th {
+            background: #edf5f9;
+            color: #087d9b;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>◷ Emergency History</h1>
+
+        <a href="{{ url_for('home') }}" class="back">
+            ← Dashboard
+        </a>
+    </div>
+
+    <div class="panel">
+
+        <h2>All Emergency Records</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Request ID</th>
+                    <th>Patient</th>
+                    <th>Location</th>
+                    <th>Emergency</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                    <th>Distance</th>
+                    <th>Cost</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for record in history_list %}
+
+                <tr>
+                    <td>#{{ record.request_id }}</td>
+                    <td>{{ record.patient_name }}</td>
+                    <td>{{ record.pickup_location }}</td>
+                    <td>{{ record.emergency_type }}</td>
+                    <td>{{ record.severity }}</td>
+                    <td>{{ record.request_status }}</td>
+                    <td>{{ record.trip_distance_km or 0 }} km</td>
+                    <td>₹{{ "%.2f"|format(record.estimated_cost or 0) }}</td>
+                    <td>{{ record.request_time }}</td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="9" class="empty">
+                        No emergency records found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

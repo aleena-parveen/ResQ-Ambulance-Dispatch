@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResQ | Request Ambulance</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+
+<body class="auth-page">
+
+<div class="auth-layout">
+
+    <div class="auth-banner">
+        <div class="auth-logo">✚ Res<span>Q</span></div>
+        <h1>Request Emergency Assistance.</h1>
+        <p>Provide your emergency details to submit an ambulance request.</p>
+        <div class="auth-symbol">🚑</div>
+    </div>
+
+    <div class="auth-card">
+
+        <h2>Ambulance Request</h2>
+        <p class="auth-description">Enter your emergency information.</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="auth-message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" class="auth-form">
+
+            <label>Pickup Location</label>
+            <input type="text" name="pickup_location"
+                   placeholder="Enter your pickup address" required>
+
+            <label>Emergency Type</label>
+            <select name="emergency_type" required>
+                <option value="">Select emergency type</option>
+                <option value="Accident">Accident</option>
+                <option value="Cardiac">Cardiac</option>
+                <option value="Medical">Medical</option>
+                <option value="General">General</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <label>Severity</label>
+            <select name="severity" required>
+                <option value="">Select severity</option>
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+                <option value="Critical">Critical</option>
+            </select>
+
+
+            <button type="submit" class="auth-button">
+                Submit Ambulance Request →
+            </button>
+
+        </form>
+
+        <p class="auth-switch">
+            <a href="{{ url_for('user_dashboard') }}">← Back to Dashboard</a>
+        </p>
+
+        <div class="auth-footer">
+            RESQ · EMERGENCY RESPONSE PORTAL
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
