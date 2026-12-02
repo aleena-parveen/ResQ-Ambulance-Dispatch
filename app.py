@@ -513,24 +513,14 @@ def hospital_information():
     try:
         cursor.execute("""
             SELECT
-                er.request_id,
-                er.pickup_location,
-                er.emergency_type,
-                er.severity,
-                er.request_status,
-                er.request_time,
-                er.trip_distance_km,
-                er.estimated_cost,
-                a.vehicle_number,
-                h.hospital_name
-            FROM emergency_requests er
-            LEFT JOIN ambulances a
-                ON er.ambulance_id = a.ambulance_id
-            LEFT JOIN hospitals h
-                ON er.hospital_id = h.hospital_id
-            WHERE er.patient_id = %s
-            ORDER BY er.request_time DESC
-        """, (session["patient_id"],))
+                hospital_id,
+                hospital_name,
+                address,
+                contact,
+                available_beds
+            FROM hospitals
+            ORDER BY hospital_id ASC
+        """)
 
         hospitals_list = cursor.fetchall()
 
@@ -538,6 +528,10 @@ def hospital_information():
             "hospitals.html",
             hospitals_list=hospitals_list
         )
+
+    except Exception as e:
+        print("HOSPITAL INFORMATION ERROR:", e)
+        return f"Hospital Information Error: {e}"
 
     finally:
         cursor.close()
